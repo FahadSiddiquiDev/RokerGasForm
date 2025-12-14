@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Loyalty Program Signup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 6px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            margin-top: 15px;
+            display: block;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: gray;
+        }
+
+        .status {
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Loyalty Program Signup</h2>
+
+        <form id="signupForm">
+            <label>First Name *</label>
+            <input type="text" id="firstName" required>
+
+            <label>Last Name *</label>
+            <input type="text" id="lastName" required>
+
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter your email">
+
+            <label>What AREA do You Live</label>
+            <input type="text" id="area">
+
+            <label>Your Telephone Number *</label>
+            <input type="tel" id="phone" required>
+
+            <label>What Type Trans You Drive</label>
+            <select id="transType">
+                <option value="">Select</option>
+                <option>Manual</option>
+                <option>Automatic</option>
+                <option>CVT</option>
+                <option>Electric</option>
+                <option>Other</option>
+            </select>
+
+            <button type="submit">Submit</button>
+            <div class="status" id="status"></div>
+        </form>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // 🔴 REPLACE WITH YOUR FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyC9dhyniRTGp6FFHK4vVXtt4kLJ4LkB0Kg",
+            authDomain: "rokergasloyalty.firebaseapp.com",
+            databaseURL: "https://rokergasloyalty-default-rtdb.firebaseio.com",
+            projectId: "rokergasloyalty",
+            storageBucket: "rokergasloyalty.firebasestorage.app",
+            messagingSenderId: "889944687210",
+            appId: "1:889944687210:web:2625960014ab4710278013"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        console.log("Firebase initialized", db);
+
+        const form = document.getElementById('signupForm');
+        const status = document.getElementById('status');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            status.textContent = "Submitting...";
+
+            try {
+                await addDoc(collection(db, "signups"), {
+                    firstName: document.getElementById('firstName').value.trim(),
+                    lastName: document.getElementById('lastName').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    area: document.getElementById('area').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    transmission: document.getElementById('transType').value,
+                    source: "Wixsite",
+                    createdAt: serverTimestamp()
+                });
+
+                status.style.color = "green";
+                status.textContent = "Signup successful!";
+                form.reset();
+
+            } catch (err) {
+                console.error(err);
+                status.style.color = "red";
+                status.textContent = "Error submitting form.";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
